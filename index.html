@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Wyrmspan Campaign Setup</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,500;7..72,700&family=Sora:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #1c2a24;
+      --muted: #4a5c52;
+      --line: #c5d0c8;
+      --paper: #f3f6f2;
+      --wash: #e4ebe4;
+      --moss: #2f6b4f;
+      --moss-deep: #1f4a36;
+      --ember: #b85a2a;
+      --shadow: rgba(28, 42, 36, 0.08);
+      --radius: 10px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      font-family: "Sora", system-ui, sans-serif;
+      background:
+        radial-gradient(ellipse 90% 50% at 10% -10%, #d8e6dc 0%, transparent 55%),
+        radial-gradient(ellipse 70% 45% at 100% 0%, #e8ddd0 0%, transparent 50%),
+        linear-gradient(180deg, #eef2ec 0%, var(--paper) 40%, #e7eee8 100%);
+    }
+
+    .wrap {
+      width: min(980px, calc(100% - 2rem));
+      margin: 0 auto;
+      padding: 2.5rem 0 4rem;
+    }
+
+    header {
+      margin-bottom: 2rem;
+      animation: rise 0.55s ease-out both;
+    }
+
+    h1 {
+      margin: 0 0 0.4rem;
+      font-family: "Literata", Georgia, serif;
+      font-size: clamp(1.85rem, 4vw, 2.6rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    .lede {
+      margin: 0;
+      max-width: 40rem;
+      color: var(--muted);
+      font-size: 1rem;
+      line-height: 1.55;
+    }
+
+    .setup {
+      display: grid;
+      gap: 1.5rem;
+      animation: rise 0.65s ease-out 0.08s both;
+    }
+
+    .panel {
+      display: grid;
+      gap: 1rem;
+      padding: 1.25rem 1.35rem 1.35rem;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.65);
+      backdrop-filter: blur(6px);
+      box-shadow: 0 10px 30px var(--shadow);
+    }
+
+    .setup h2,
+    .results h2,
+    .panel h3 {
+      margin: 0;
+      font-family: "Literata", Georgia, serif;
+      font-weight: 700;
+    }
+
+    .setup h2,
+    .results h2 { font-size: 1.2rem; }
+
+    .panel h3 {
+      font-size: 1.02rem;
+      margin-top: 0.25rem;
+    }
+
+    .subhead {
+      margin: -0.35rem 0 0;
+      color: var(--muted);
+      font-size: 0.88rem;
+      line-height: 1.45;
+    }
+
+    label.field {
+      display: block;
+      margin-bottom: 0.35rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .players {
+      display: grid;
+      gap: 0.55rem;
+    }
+
+    .player-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 0.5rem;
+      align-items: center;
+    }
+
+    input[type="text"],
+    select {
+      width: 100%;
+      padding: 0.65rem 0.8rem;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--ink);
+      font: inherit;
+      font-size: 0.95rem;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    input[type="text"]:focus,
+    select:focus {
+      outline: none;
+      border-color: var(--moss);
+      box-shadow: 0 0 0 3px rgba(47, 107, 79, 0.18);
+    }
+
+    .check-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 0.35rem 0.75rem;
+    }
+
+    .check {
+      display: flex;
+      gap: 0.5rem;
+      align-items: flex-start;
+      padding: 0.35rem 0.2rem;
+      font-size: 0.9rem;
+      line-height: 1.35;
+      cursor: pointer;
+    }
+
+    .check input {
+      margin-top: 0.2rem;
+      accent-color: var(--moss);
+    }
+
+    .slot-grid {
+      display: grid;
+      gap: 0.65rem;
+    }
+
+    .slot-row {
+      display: grid;
+      gap: 0.45rem;
+    }
+
+    @media (min-width: 720px) {
+      .slot-row.guild-slots {
+        grid-template-columns: 5.5rem 1fr;
+        align-items: center;
+      }
+
+      .slot-row.objective-slots {
+        grid-template-columns: 5.5rem repeat(4, 1fr);
+        align-items: center;
+      }
+    }
+
+    .slot-label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .round-label {
+      display: none;
+      margin-bottom: 0.2rem;
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    @media (min-width: 720px) {
+      .round-label { display: block; }
+      .round-label.spacer { visibility: hidden; }
+    }
+
+    .icon-btn,
+    .primary,
+    .ghost {
+      font: inherit;
+      cursor: pointer;
+      border-radius: 8px;
+      transition: transform 0.15s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .icon-btn:hover,
+    .primary:hover,
+    .ghost:hover { transform: translateY(-1px); }
+
+    .icon-btn:active,
+    .primary:active,
+    .ghost:active { transform: translateY(0); }
+
+    .icon-btn {
+      width: 2.5rem;
+      height: 2.5rem;
+      border: 1px solid var(--line);
+      background: var(--wash);
+      color: var(--muted);
+      font-size: 1.1rem;
+      line-height: 1;
+    }
+
+    .icon-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      align-items: center;
+    }
+
+    .primary {
+      border: none;
+      padding: 0.8rem 1.2rem;
+      background: var(--moss);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .primary:hover { background: var(--moss-deep); }
+
+    .ghost {
+      border: 1px solid var(--line);
+      padding: 0.75rem 1.05rem;
+      background: transparent;
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    .ghost:hover { border-color: var(--moss); color: var(--moss-deep); }
+
+    .hint {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.88rem;
+      line-height: 1.45;
+    }
+
+    .error {
+      margin: 0;
+      color: var(--ember);
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+
+    .results {
+      margin-top: 2rem;
+      display: none;
+      animation: rise 0.5s ease-out both;
+    }
+
+    .results.visible { display: block; }
+
+    .results-head {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem 1rem;
+      justify-content: space-between;
+      align-items: end;
+      margin-bottom: 1rem;
+    }
+
+    .games { display: grid; gap: 1rem; }
+
+    .game {
+      padding: 1.1rem 1.2rem 1.2rem;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.72);
+      box-shadow: 0 6px 18px var(--shadow);
+      animation: rise 0.45s ease-out both;
+    }
+
+    .game:nth-child(1) { animation-delay: 0.05s; }
+    .game:nth-child(2) { animation-delay: 0.1s; }
+    .game:nth-child(3) { animation-delay: 0.15s; }
+    .game:nth-child(4) { animation-delay: 0.2s; }
+    .game:nth-child(5) { animation-delay: 0.25s; }
+
+    .game-top {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem 1rem;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 0.85rem;
+      padding-bottom: 0.7rem;
+      border-bottom: 1px solid var(--wash);
+    }
+
+    .game-num {
+      font-family: "Literata", Georgia, serif;
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+
+    .starter {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .starter strong { color: var(--ink); }
+
+    .meta { display: grid; gap: 0.75rem; }
+
+    @media (min-width: 640px) {
+      .meta {
+        grid-template-columns: 1.1fr 1fr;
+        gap: 1rem 1.5rem;
+      }
+    }
+
+    .field-label {
+      margin-bottom: 0.25rem;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .guild-name {
+      font-weight: 600;
+      font-size: 1.02rem;
+    }
+
+    .legacy {
+      margin-top: 0.2rem;
+      color: var(--muted);
+      font-size: 0.9rem;
+      line-height: 1.4;
+    }
+
+    .objectives {
+      margin: 0;
+      padding-left: 1.1rem;
+      display: grid;
+      gap: 0.25rem;
+    }
+
+    .objectives li { line-height: 1.4; }
+
+    .note {
+      margin-top: 1.25rem;
+      padding: 0.85rem 1rem;
+      border-left: 3px solid var(--moss);
+      background: rgba(47, 107, 79, 0.06);
+      color: var(--muted);
+      font-size: 0.88rem;
+      line-height: 1.45;
+    }
+
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media print {
+      body { background: #fff; }
+      .setup, .results-head .actions, .note { display: none !important; }
+      .results { display: block !important; margin-top: 0; }
+      .game {
+        break-inside: avoid;
+        box-shadow: none;
+        background: #fff;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Wyrmspan Campaign Setup</h1>
+      <p class="lede">
+        Enter players, optionally blacklist recent guilds or objectives and lock specific slots,
+        then generate the five-game campaign setup.
+      </p>
+    </header>
+
+    <section class="setup" aria-labelledby="setup-heading">
+      <div class="panel">
+        <h2 id="setup-heading">Players</h2>
+        <div>
+          <label class="field" for="player-1">Names</label>
+          <div class="players" id="player-list"></div>
+        </div>
+        <div class="actions">
+          <button type="button" class="ghost" id="add-player">Add player</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Dragon guilds</h2>
+        <p class="subhead">Blacklist guilds you want excluded. Lock a game slot to force a specific guild there; leave the rest on Random.</p>
+
+        <h3>Blacklist</h3>
+        <div class="check-grid" id="guild-blacklist"></div>
+
+        <h3>Manual slots</h3>
+        <div class="slot-grid" id="guild-slots"></div>
+      </div>
+
+      <div class="panel">
+        <h2>Public objectives</h2>
+        <p class="subhead">Blacklist sides to skip. Lock any round slot to a specific objective; unlocked slots fill randomly.</p>
+
+        <h3>Blacklist</h3>
+        <div class="check-grid" id="objective-blacklist"></div>
+
+        <h3>Manual slots</h3>
+        <div class="slot-grid" id="objective-slots"></div>
+      </div>
+
+      <div class="panel">
+        <div class="actions">
+          <button type="button" class="primary" id="generate">Generate campaign setup</button>
+        </div>
+        <p class="hint">
+          Starting player is balanced so nobody repeats until everyone has had a turn first.
+          Objective tiles use placeholders until the real tile names are added.
+        </p>
+        <p class="error" id="error" hidden></p>
+      </div>
+    </section>
+
+    <section class="results" id="results" aria-live="polite">
+      <div class="results-head">
+        <h2>Campaign status</h2>
+        <div class="actions">
+          <button type="button" class="ghost" id="regenerate">Regenerate</button>
+          <button type="button" class="ghost" id="print">Print / save PDF</button>
+        </div>
+      </div>
+      <div class="games" id="games"></div>
+      <p class="note">
+        Public objectives are currently labeled by tile number and side (A/B).
+        Once you share the full objective tile list, these labels can be replaced with the real names.
+      </p>
+    </section>
+  </div>
+
+  <script>
+    const GUILDS = [
+      { name: "Gambler's Guild", legacy: "Cycle Display" },
+      { name: "Guild of Highlands", legacy: "Excavate Twice" },
+      { name: "Guild of Magicians", legacy: "No Cave Preference" },
+      { name: "Guild of Merchants", legacy: "Extra Coin" },
+      { name: "Guild of Seafarers", legacy: "Fifth Column" },
+      { name: "King's Guild", legacy: "Tithe to Guild" },
+      { name: "Plains Guild", legacy: "Extra Egg Capacity" },
+      { name: "Rainforest Guild", legacy: "Resource Back" },
+      { name: "Veterinary Guild", legacy: "Graduation Burn" },
+    ];
+
+    // 17 dual-sided tiles. Real objective text TBD — placeholders for now.
+    const OBJECTIVE_TILES = Array.from({ length: 17 }, (_, i) => ({
+      id: i + 1,
+      a: `Tile ${i + 1} — Side A`,
+      b: `Tile ${i + 1} — Side B`,
+    }));
+
+    const ALL_SIDES = OBJECTIVE_TILES.flatMap((tile) => [
+      { key: `${tile.id}-A`, tileId: tile.id, side: "A", label: tile.a },
+      { key: `${tile.id}-B`, tileId: tile.id, side: "B", label: tile.b },
+    ]);
+
+    const playerList = document.getElementById("player-list");
+    const errorEl = document.getElementById("error");
+    const resultsEl = document.getElementById("results");
+    const gamesEl = document.getElementById("games");
+
+    let playerCount = 2;
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    function sideOptionsHtml(includeBlank = true) {
+      const blank = includeBlank ? `<option value="">Random</option>` : "";
+      return blank + ALL_SIDES.map((s) =>
+        `<option value="${s.key}">${escapeHtml(s.label)}</option>`
+      ).join("");
+    }
+
+    function guildOptionsHtml() {
+      return `<option value="">Random</option>` + GUILDS.map((g) =>
+        `<option value="${escapeHtml(g.name)}">${escapeHtml(g.name)}</option>`
+      ).join("");
+    }
+
+    function renderPlayerInputs() {
+      const existing = [...playerList.querySelectorAll("input")].map((el) => el.value);
+      playerList.innerHTML = "";
+      for (let i = 0; i < playerCount; i++) {
+        const row = document.createElement("div");
+        row.className = "player-row";
+        row.innerHTML = `
+          <input type="text" id="player-${i + 1}" name="player-${i + 1}"
+            placeholder="Player ${i + 1}" autocomplete="off"
+            value="${escapeHtml(existing[i] || "")}" />
+          <button type="button" class="icon-btn" data-remove="${i}"
+            aria-label="Remove player" ${playerCount <= 2 ? "disabled" : ""}>−</button>
+        `;
+        playerList.appendChild(row);
+      }
+
+      playerList.querySelectorAll("[data-remove]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (playerCount <= 2) return;
+          playerCount -= 1;
+          renderPlayerInputs();
+        });
+      });
+    }
+
+    function renderGuildControls() {
+      document.getElementById("guild-blacklist").innerHTML = GUILDS.map((g) => `
+        <label class="check">
+          <input type="checkbox" name="guild-ban" value="${escapeHtml(g.name)}" />
+          <span>${escapeHtml(g.name)}</span>
+        </label>
+      `).join("");
+
+      document.getElementById("guild-slots").innerHTML = Array.from({ length: 5 }, (_, i) => `
+        <div class="slot-row guild-slots">
+          <div class="slot-label">Game ${i + 1}</div>
+          <select data-guild-slot="${i}" aria-label="Guild for game ${i + 1}">
+            ${guildOptionsHtml()}
+          </select>
+        </div>
+      `).join("");
+    }
+
+    function renderObjectiveControls() {
+      document.getElementById("objective-blacklist").innerHTML = ALL_SIDES.map((s) => `
+        <label class="check">
+          <input type="checkbox" name="objective-ban" value="${s.key}" />
+          <span>${escapeHtml(s.label)}</span>
+        </label>
+      `).join("");
+
+      const header = `
+        <div class="slot-row objective-slots">
+          <div class="round-label spacer">Game</div>
+          <div class="round-label">Round 1</div>
+          <div class="round-label">Round 2</div>
+          <div class="round-label">Round 3</div>
+          <div class="round-label">Round 4</div>
+        </div>
+      `;
+
+      const rows = Array.from({ length: 5 }, (_, game) => `
+        <div class="slot-row objective-slots">
+          <div class="slot-label">Game ${game + 1}</div>
+          ${[0, 1, 2, 3].map((round) => `
+            <select data-objective-slot="${game}-${round}"
+              aria-label="Game ${game + 1} round ${round + 1} objective">
+              ${sideOptionsHtml()}
+            </select>
+          `).join("")}
+        </div>
+      `).join("");
+
+      document.getElementById("objective-slots").innerHTML = header + rows;
+    }
+
+    function getPlayers() {
+      return [...playerList.querySelectorAll("input")]
+        .map((input, i) => input.value.trim() || `Player ${i + 1}`);
+    }
+
+    function getGuildBlacklist() {
+      return new Set(
+        [...document.querySelectorAll('input[name="guild-ban"]:checked')].map((el) => el.value)
+      );
+    }
+
+    function getObjectiveBlacklist() {
+      return new Set(
+        [...document.querySelectorAll('input[name="objective-ban"]:checked')].map((el) => el.value)
+      );
+    }
+
+    function getGuildLocks() {
+      return [...document.querySelectorAll("[data-guild-slot]")]
+        .sort((a, b) => Number(a.dataset.guildSlot) - Number(b.dataset.guildSlot))
+        .map((el) => el.value || null);
+    }
+
+    function getObjectiveLocks() {
+      const locks = Array.from({ length: 5 }, () => [null, null, null, null]);
+      document.querySelectorAll("[data-objective-slot]").forEach((el) => {
+        const [game, round] = el.dataset.objectiveSlot.split("-").map(Number);
+        locks[game][round] = el.value || null;
+      });
+      return locks;
+    }
+
+    function sideByKey(key) {
+      return ALL_SIDES.find((s) => s.key === key);
+    }
+
+    function pickGuilds(blacklist, locks) {
+      const locked = locks.filter(Boolean);
+
+      if (new Set(locked).size !== locked.length) {
+        throw new Error("The same guild is locked into more than one game.");
+      }
+
+      for (const name of locked) {
+        if (blacklist.has(name)) {
+          throw new Error(`${name} is blacklisted and also locked into a game slot.`);
+        }
+        if (!GUILDS.some((g) => g.name === name)) {
+          throw new Error(`Unknown guild: ${name}`);
+        }
+      }
+
+      const available = GUILDS.filter(
+        (g) => !blacklist.has(g.name) && !locked.includes(g.name)
+      );
+      const needed = locks.filter((lock) => !lock).length;
+
+      if (available.length < needed) {
+        throw new Error(
+          `Not enough guilds available: need ${needed} more, only ${available.length} left after blacklist and locks.`
+        );
+      }
+
+      const random = shuffle(available).slice(0, needed);
+      let ri = 0;
+      return locks.map((lock) => {
+        if (lock) return GUILDS.find((g) => g.name === lock);
+        return random[ri++];
+      });
+    }
+
+    /**
+     * Fill objectives for all 5 games.
+     * Locks are keys like "3-A" or null. Blacklisted keys are excluded.
+     */
+    function pickObjectives(blacklist, locksByGame) {
+      const usedKeys = new Set();
+
+      // Validate locks up front for clear errors.
+      for (let g = 0; g < 5; g++) {
+        const tilesInGame = new Set();
+        for (let r = 0; r < 4; r++) {
+          const key = locksByGame[g][r];
+          if (!key) continue;
+          const side = sideByKey(key);
+          if (!side) throw new Error(`Unknown objective: ${key}`);
+          if (blacklist.has(key)) {
+            throw new Error(`${side.label} is blacklisted and also locked into a slot.`);
+          }
+          if (usedKeys.has(key)) {
+            throw new Error(`${side.label} is locked into more than one slot.`);
+          }
+          if (tilesInGame.has(side.tileId)) {
+            throw new Error(
+              `Game ${g + 1} locks two objectives from tile ${side.tileId}. A game needs four different tiles.`
+            );
+          }
+          usedKeys.add(key);
+          tilesInGame.add(side.tileId);
+        }
+      }
+
+      let remaining = shuffle(
+        ALL_SIDES.filter((s) => !blacklist.has(s.key) && !usedKeys.has(s.key))
+      );
+
+      const byGame = [];
+
+      for (let g = 0; g < 5; g++) {
+        const chosen = locksByGame[g].map((key) => (key ? sideByKey(key) : null));
+        const usedTilesThisGame = new Set(
+          chosen.filter(Boolean).map((s) => s.tileId)
+        );
+
+        for (let r = 0; r < 4; r++) {
+          if (chosen[r]) continue;
+
+          const stillLeft = [];
+          let pick = null;
+
+          for (const side of remaining) {
+            if (!pick && !usedTilesThisGame.has(side.tileId)) {
+              pick = side;
+            } else {
+              stillLeft.push(side);
+            }
+          }
+
+          if (!pick) {
+            throw new Error(
+              `Not enough public objectives available to finish Game ${g + 1} Round ${r + 1}.`
+            );
+          }
+
+          chosen[r] = pick;
+          usedTilesThisGame.add(pick.tileId);
+          remaining = shuffle(stillLeft);
+        }
+
+        byGame.push(chosen.map((s) => s.label));
+      }
+
+      return byGame;
+    }
+
+    function pickStartingPlayers(players) {
+      const counts = Object.fromEntries(players.map((p) => [p, 0]));
+      const starters = [];
+
+      for (let g = 0; g < 5; g++) {
+        const min = Math.min(...Object.values(counts));
+        const eligible = shuffle(players.filter((p) => counts[p] === min));
+        const pick = eligible[0];
+        counts[pick] += 1;
+        starters.push(pick);
+      }
+
+      return starters;
+    }
+
+    function buildCampaign(players) {
+      const guildBlacklist = getGuildBlacklist();
+      const objectiveBlacklist = getObjectiveBlacklist();
+      const guildLocks = getGuildLocks();
+      const objectiveLocks = getObjectiveLocks();
+
+      const guilds = pickGuilds(guildBlacklist, guildLocks);
+      const objectives = pickObjectives(objectiveBlacklist, objectiveLocks);
+      const starters = pickStartingPlayers(players);
+      const active = [];
+
+      return guilds.map((guild, i) => {
+        const game = {
+          number: i + 1,
+          guild: guild.name,
+          legacies: [...active],
+          objectives: objectives[i],
+          starter: starters[i],
+        };
+        active.push(guild.legacy);
+        return game;
+      });
+    }
+
+    function renderCampaign(games) {
+      gamesEl.innerHTML = games.map((game) => `
+        <article class="game">
+          <div class="game-top">
+            <div class="game-num">Game ${game.number}</div>
+            <div class="starter">Starting player: <strong>${escapeHtml(game.starter)}</strong></div>
+          </div>
+          <div class="meta">
+            <div>
+              <div class="field-label">Dragon guild</div>
+              <div class="guild-name">${escapeHtml(game.guild)}</div>
+              <div class="legacy">
+                ${game.legacies.length
+                  ? `Active legacies: ${game.legacies.map(escapeHtml).join(", ")}`
+                  : "Active legacies: none"}
+              </div>
+            </div>
+            <div>
+              <div class="field-label">Public objectives</div>
+              <ol class="objectives">
+                ${game.objectives.map((o) => `<li>${escapeHtml(o)}</li>`).join("")}
+              </ol>
+            </div>
+          </div>
+        </article>
+      `).join("");
+
+      resultsEl.classList.add("visible");
+      resultsEl.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function generate() {
+      errorEl.hidden = true;
+      const players = getPlayers();
+      if (players.length < 2) {
+        errorEl.textContent = "Add at least two players.";
+        errorEl.hidden = false;
+        return;
+      }
+      if (new Set(players).size !== players.length) {
+        errorEl.textContent = "Player names must be unique.";
+        errorEl.hidden = false;
+        return;
+      }
+
+      try {
+        renderCampaign(buildCampaign(players));
+      } catch (err) {
+        errorEl.textContent = err.message || "Something went wrong generating the setup.";
+        errorEl.hidden = false;
+      }
+    }
+
+    document.getElementById("add-player").addEventListener("click", () => {
+      if (playerCount >= 5) {
+        errorEl.textContent = "Wyrmspan supports up to 5 players.";
+        errorEl.hidden = false;
+        return;
+      }
+      errorEl.hidden = true;
+      playerCount += 1;
+      renderPlayerInputs();
+    });
+
+    document.getElementById("generate").addEventListener("click", generate);
+    document.getElementById("regenerate").addEventListener("click", generate);
+    document.getElementById("print").addEventListener("click", () => window.print());
+
+    renderPlayerInputs();
+    renderGuildControls();
+    renderObjectiveControls();
+  </script>
+</body>
+</html>
