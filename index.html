@@ -146,7 +146,7 @@
 
     .check-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
       gap: 0.35rem 0.75rem;
     }
 
@@ -379,6 +379,11 @@
 
     .objectives li { line-height: 1.4; }
 
+    .obj-em {
+      font-weight: 600;
+      color: var(--ink);
+    }
+
     .note {
       margin-top: 1.25rem;
       padding: 0.85rem 1rem;
@@ -456,7 +461,6 @@
         </div>
         <p class="hint">
           Starting player is balanced so nobody repeats until everyone has had a turn first.
-          Objective tiles use placeholders until the real tile names are added.
         </p>
         <p class="error" id="error" hidden></p>
       </div>
@@ -471,10 +475,6 @@
         </div>
       </div>
       <div class="games" id="games"></div>
-      <p class="note">
-        Public objectives are currently labeled by tile number and side (A/B).
-        Once you share the full objective tile list, these labels can be replaced with the real names.
-      </p>
     </section>
   </div>
 
@@ -491,16 +491,30 @@
       { name: "Veterinary Guild", legacy: "Graduation Burn" },
     ];
 
-    // 17 dual-sided tiles. Real objective text TBD — placeholders for now.
-    const OBJECTIVE_TILES = Array.from({ length: 17 }, (_, i) => ({
-      id: i + 1,
-      a: `Tile ${i + 1} — Side A`,
-      b: `Tile ${i + 1} — Side B`,
-    }));
+    // 17 dual-sided tiles. *...* marks the distinctive phrase (rendered bold in UI).
+    const OBJECTIVE_TILES = [
+      { id: 1, a: "*Aggressive Dragons* on your player mat", b: "*Playful Dragons* on your player mat" },
+      { id: 2, a: "*Helpful Dragons* on your player mat", b: "*Shy Dragons* on your player mat" },
+      { id: 3, a: "Dragons & cave cards in your *Crimson Cavern*", b: "Dragons & cave cards in your *Golden Grotto*" },
+      { id: 4, a: "Dragons & cave cards in your *Amethyst Abyss*", b: "*Cave Cards* on your player mat" },
+      { id: 5, a: "*Hatchlings* on your player mat", b: "*Small Dragons* on your player mat" },
+      { id: 6, a: "*Medium Dragons* on your player mat", b: "*Large Dragons* on your player mat" },
+      { id: 7, a: "Dragons that have a printed cost that includes at least 1 *Meat*", b: "*Fledglings* on your player mat" },
+      { id: 8, a: "Dragons that have a printed cost that includes at least 1 *Gold*", b: "Dragons that have a printed cost that includes at least 1 *Crystal*" },
+      { id: 9, a: "Dragons with a printed value of *3 or fewer VP*", b: "Dragons with a printed value of *4 or more VP*" },
+      { id: 10, a: "Dragons that have a printed cost of *0 to 2* resources/coins/eggs", b: "Dragons that have a printed cost of *3+* resources/coins/eggs" },
+      { id: 11, a: "Dragons that may store *0 or 1* egg", b: "Dragons that may store *2 or more* eggs" },
+      { id: 12, a: "Total *egg storage* on your dragons", b: "*Eggs* on your player mat" },
+      { id: 13, a: "Dragons with *explore abilities* on your player mat", b: "Dragons with *playdown or end of round abilities* on your player mat" },
+      { id: 14, a: "Dragons that may only live in *1 cave*", b: "Dragons that may live in *2 or 3 caves*" },
+      { id: 15, a: "Number of coins on the *entice* action", b: "Number of coins on the *excavate* action" },
+      { id: 16, a: "Number of *coins* spent exploring", b: "Number of *eggs* spent exploring" },
+      { id: 17, a: "*Cached Resources* on your player mat", b: "Position on *Guild*" },
+    ];
 
     const ALL_SIDES = OBJECTIVE_TILES.flatMap((tile) => [
-      { key: `${tile.id}-A`, tileId: tile.id, side: "A", label: tile.a },
-      { key: `${tile.id}-B`, tileId: tile.id, side: "B", label: tile.b },
+      { key: `${tile.id}-A`, tileId: tile.id, side: "A", marked: tile.a },
+      { key: `${tile.id}-B`, tileId: tile.id, side: "B", marked: tile.b },
     ]);
 
     const playerList = document.getElementById("player-list");
@@ -527,10 +541,21 @@
         .replaceAll('"', "&quot;");
     }
 
+    function plainObjective(marked) {
+      return String(marked).replaceAll(/\*([^*]+)\*/g, "$1");
+    }
+
+    function richObjective(marked) {
+      return escapeHtml(marked).replaceAll(
+        /\*([^*]+)\*/g,
+        '<span class="obj-em">$1</span>'
+      );
+    }
+
     function sideOptionsHtml(includeBlank = true) {
       const blank = includeBlank ? `<option value="">Random</option>` : "";
       return blank + ALL_SIDES.map((s) =>
-        `<option value="${s.key}">${escapeHtml(s.label)}</option>`
+        `<option value="${s.key}">${escapeHtml(plainObjective(s.marked))}</option>`
       ).join("");
     }
 
@@ -587,7 +612,7 @@
       document.getElementById("objective-blacklist").innerHTML = ALL_SIDES.map((s) => `
         <label class="check">
           <input type="checkbox" name="objective-ban" value="${s.key}" />
-          <span>${escapeHtml(s.label)}</span>
+          <span>${richObjective(s.marked)}</span>
         </label>
       `).join("");
 
@@ -703,10 +728,10 @@
           const side = sideByKey(key);
           if (!side) throw new Error(`Unknown objective: ${key}`);
           if (blacklist.has(key)) {
-            throw new Error(`${side.label} is blacklisted and also locked into a slot.`);
+            throw new Error(`${plainObjective(side.marked)} is blacklisted and also locked into a slot.`);
           }
           if (usedKeys.has(key)) {
-            throw new Error(`${side.label} is locked into more than one slot.`);
+            throw new Error(`${plainObjective(side.marked)} is locked into more than one slot.`);
           }
           if (tilesInGame.has(side.tileId)) {
             throw new Error(
@@ -755,7 +780,7 @@
           remaining = shuffle(stillLeft);
         }
 
-        byGame.push(chosen.map((s) => s.label));
+        byGame.push(chosen.map((s) => s.marked));
       }
 
       return byGame;
@@ -820,7 +845,7 @@
             <div>
               <div class="field-label">Public objectives</div>
               <ol class="objectives">
-                ${game.objectives.map((o) => `<li>${escapeHtml(o)}</li>`).join("")}
+                ${game.objectives.map((o) => `<li>${richObjective(o)}</li>`).join("")}
               </ol>
             </div>
           </div>
